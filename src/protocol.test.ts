@@ -2,9 +2,10 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { Address, Dictionary } from '@ton/ton'
 import { Participation, Times, TreasuryConfig, participationDictionaryValue } from '@hipo-finance/sdk'
-import { formatGram, formatPercent, parseGram } from './format.js'
+import { formatGram, formatPercent, formatTime, parseGram } from './format.js'
 import {
     computeApy,
+    formatStakeHeldUntil,
     getExchangeRate,
     getFees,
     getParticipation,
@@ -241,4 +242,11 @@ void test('gram formatting round-trips', () => {
     assert.equal(parseGram('300000'), 300_000_000_000_000n)
     assert.throws(() => parseGram('abc'))
     assert.throws(() => parseGram('1.1234567891'))
+})
+
+test('stakeHeldUntil of 1 is labelled as a round given up, not shown as a 1970 time', () => {
+    assert.equal(formatStakeHeldUntil(undefined), null)
+    assert.equal(formatStakeHeldUntil(0n), null)
+    assert.equal(formatStakeHeldUntil(1n), 'given up')
+    assert.equal(formatStakeHeldUntil(1_800_000_000n), formatTime(1_800_000_000n))
 })

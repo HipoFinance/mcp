@@ -51,10 +51,7 @@ export async function getTreasuryState(reader: HipoReader): Promise<object> {
             roundStart: formatTime(roundSince),
             state: participationStateName(participation?.state),
             totalStakedGram: formatGram(participation?.totalStaked ?? 0n),
-            stakeHeldUntil:
-                participation?.stakeHeldUntil == null || participation.stakeHeldUntil === 0n
-                    ? null
-                    : formatTime(participation.stakeHeldUntil),
+            stakeHeldUntil: formatStakeHeldUntil(participation?.stakeHeldUntil),
         })
     }
     return {
@@ -208,12 +205,18 @@ export async function getParticipation(reader: HipoReader, roundSince: bigint | 
         recoveringLoans: participation.recovering?.size ?? 0,
         totalStakedGram: formatGram(participation.totalStaked ?? 0n),
         totalRecoveredGram: formatGram(participation.totalRecovered ?? 0n),
-        stakeHeldUntil:
-            participation.stakeHeldUntil == null || participation.stakeHeldUntil === 0n
-                ? null
-                : formatTime(participation.stakeHeldUntil),
+        stakeHeldUntil: formatStakeHeldUntil(participation.stakeHeldUntil),
         disclaimer,
     }
+}
+
+// 0 means not known yet. 1 is not a time: the governor gave the round up (settle_lost_loans), and its
+// remaining loans settle as losses.
+export function formatStakeHeldUntil(stakeHeldUntil: bigint | undefined): string | null {
+    if (stakeHeldUntil == null || stakeHeldUntil === 0n) {
+        return null
+    }
+    return stakeHeldUntil === 1n ? 'given up' : formatTime(stakeHeldUntil)
 }
 
 export async function getLoanInfo(reader: HipoReader, borrower: Address, roundSince: bigint | undefined): Promise<object> {
